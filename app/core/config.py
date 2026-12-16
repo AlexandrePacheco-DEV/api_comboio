@@ -43,11 +43,11 @@ ENDPOINT_EQUIPMENT_INFO = os.getenv(
     "https://api-usa.saas-solinftec.com/monitoramento/v2/equipmentInfo"
 )
 
-# Proteção opcional da sua API. Recomendado configurar antes de publicar.
+
 API_KEY = os.getenv("API_KEY", "")
 
 # Origens autorizadas a chamar a API pelo navegador.
-# Exemplo: https://meusite.com,https://www.meusite.com
+
 CORS_ORIGINS = [
     origin.strip()
     for origin in os.getenv("CORS_ORIGINS", "*").split(",")

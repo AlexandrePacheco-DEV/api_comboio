@@ -68,20 +68,40 @@ def buscar_por_descricao(
 
     return None
 
-def normalizar_equipamentos(equipamentos: Optional[list[int]]) -> list[int]:
+def normalizar_equipamentos(equipamentos: Optional[list[str]]) -> list[int]:
     selecao = config.FROTA if equipamentos is None else equipamentos
-    resultado = []
 
-    for equipamento_id in selecao:
-        if equipamento_id is None:
+    resultado = []
+    encontrados = set()
+
+    for item in selecao:
+        if item is None:
             continue
-        try:
-            convertido = int(str(equipamento_id).strip())
-        except (TypeError, ValueError):
-            log("AVISO", f"ID inválido ignorado: {equipamento_id}")
-            continue
-        if convertido not in resultado:
-            resultado.append(convertido)
+
+        # Aceita IDs separados por vírgula
+        partes = str(item).split(",")
+
+        for parte in partes:
+            parte = parte.strip()
+
+            if not parte:
+                continue
+
+            try:
+                convertido = int(parte)
+            except (TypeError, ValueError):
+                raise ValueError(
+                    f"ID de equipamento inválido: {parte}"
+                )
+
+            if convertido <= 0:
+                raise ValueError(
+                    f"ID de equipamento deve ser positivo: {convertido}"
+                )
+
+            if convertido not in encontrados:
+                encontrados.add(convertido)
+                resultado.append(convertido)
 
     if not resultado:
         raise ValueError("Nenhum equipamento válido foi informado.")

@@ -47,12 +47,40 @@ def health():
     tags=["Solinftec"],
     dependencies=[Depends(validar_api_key)],
 )
+
+@app.get(
+    "/api/manobras",
+    response_model=ManobrasResponse,
+    tags=["Solinftec"],
+    dependencies=[Depends(validar_api_key)],
+)
 def obter_manobras(
-    equipamentos: Optional[list[int]] = Query(
+    equipamentos: Optional[list[str]] = Query(
         default=None,
-        description="IDs opcionais separados por repetição do parâmetro. Sem informar, utiliza a frota do .env.",
-    )
+        description=(
+            "IDs separados por vírgula ou por repetição do parâmetro. "
+            "Exemplo: 4592,450052. "
+            "Sem informar, utiliza a frota configurada."
+        ),
+    ),
 ):
+    """
+    Consulta a Solinftec em tempo real.
+    Exemplo: /api/manobras?equipamentos=992408&equipamentos=992375
+    """
+    try:
+        log("API", "Recebida solicitação de consulta de manobras.")
+        return consultar_manobras(equipamentos)
+    except ValueError as erro:
+        raise HTTPException(status_code=400, detail=str(erro))
+    except Exception as erro:
+        log("ERRO", f"{type(erro).__name__}: {erro}")
+        raise HTTPException(
+            status_code=502,
+            detail="Não foi possível concluir a consulta na Solinftec. Verifique os logs da API.",
+        )
+
+
     """
     Consulta a Solinftec em tempo real.
     Exemplo: /api/manobras?equipamentos=992408&equipamentos=992375
