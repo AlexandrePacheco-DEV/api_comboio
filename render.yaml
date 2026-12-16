@@ -1,0 +1,30 @@
+services:
+  - type: web
+    name: solinftec-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: SOLINFTEC_USUARIO
+        sync: false
+      - key: SOLINFTEC_SENHA
+        sync: false
+      - key: API_KEY
+        generateValue: true
+      - key: CORS_ORIGINS
+        value: "*"
+      - key: BU_ID
+        value: "8"
+      - key: CLIENT_ID
+        value: "99"
+      - key: USER_GROUP_ID
+        value: "860"
+      - key: LANGUAGE
+        value: pt-br
+      - key: TIMEOUT
+        value: "60"
+      - key: FROTA
+        value: "992408,992375,4590,982387,982081,984965,984204,4592,450061,4600,4599"
+      - key: OPERACOES_VALIDAS
+        value: "MANOBRA,280 - CORTE DE CANA"
