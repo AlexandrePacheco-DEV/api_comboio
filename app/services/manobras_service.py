@@ -477,34 +477,56 @@ def consultar_manobras(
                 f"Equipamento {equipamento_id} incluído no resultado."
             )
 
+
     # ========================================================
-    # 7. FINALIZAÇÃO
+    # 7. FINALIZAÇÃO E CONTABILIZAÇÃO
     # ========================================================
+
+    # Equipamentos descartados por filtros de processamento:
+    # - Tipo de equipamento inválido
+    # - Campos obrigatórios de combustível ausentes
+
+    equipamentos_ignorados_total = (
+        len(equipamentos_ignorados)
+        + len(equipamentos_sem_combustivel)
+    )
+
+    # Lista consolidada de todos os equipamentos ignorados
+    todos_ignorados = list(dict.fromkeys(
+        equipamentos_ignorados + equipamentos_sem_combustivel
+    ))
+
+    equipamentos_nao_retornados_total = (
+        len(equipamentos_sem_dados)
+        + equipamentos_ignorados_total
+    )
 
     log(
         "FINALIZADO",
         (
-            f"Consulta concluída. "
-            f"Registros retornados: {len(registros)} | "
+            f"Consulta concluída | "
+            f"Consultados: {len(equipamentos_ids)} | "
+            f"Retornados: {len(registros)} | "
             f"Sem dados: {len(equipamentos_sem_dados)} | "
             f"Ignorados por tipo: {len(equipamentos_ignorados)} | "
-            f"Sem combustível: {len(equipamentos_sem_combustivel)}"
+            f"Sem combustível: {len(equipamentos_sem_combustivel)} | "
+            f"Total ignorados: {equipamentos_ignorados_total}"
         )
     )
 
     return {
-
         "sucesso": True,
-
         "total": len(registros),
-
         "equipamentos_consultados": len(equipamentos_ids),
 
-        "equipamentos_sem_dados": equipamentos_sem_dados,
+        "equipamentos_ignorados_total": equipamentos_ignorados_total,
+        "equipamentos_nao_retornados_total": equipamentos_nao_retornados_total,
 
-        "equipamentos_ignorados": equipamentos_ignorados,
-
+        "equipamentos_ignorados": todos_ignorados,
+        "equipamentos_ignorados_tipo": equipamentos_ignorados,
         "equipamentos_sem_combustivel": equipamentos_sem_combustivel,
+        "equipamentos_sem_dados": equipamentos_sem_dados,
 
         "dados": registros,
     }
+
